@@ -20,9 +20,10 @@
       color: var(--text-dark);
       margin: 0;
     }
+    .nowrap { white-space: nowrap; }
     .app-layout { display: flex; min-height: 100vh; }
     .left-sidebar {
-      width: 220px;
+      width: 225px;
       background: #FFFFFF;
       border-right: 2px solid #FFF0F3;
       padding: 24px 14px;
@@ -40,27 +41,29 @@
       padding: 0 10px 20px;
       border-bottom: 1.5px dashed #FFE5EC;
       margin-bottom: 16px;
+      white-space: nowrap;
     }
     .nav-item-btn {
       border: none;
       background: transparent;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
       text-align: left;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-radius: 16px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: #8C6D76;
       margin-bottom: 8px;
       transition: 0.2s;
       cursor: pointer;
+      white-space: nowrap;
     }
     .nav-item-btn:hover { background: #FFF8F3; color: var(--pink-main); }
     .nav-item-btn.active { background: var(--pink-soft); color: #D6336C; }
-    .nav-item-btn .icon { font-size: 1.25rem; }
+    .nav-item-btn .icon { font-size: 1.2rem; }
 
     .user-profile-box {
       margin-top: auto;
@@ -75,27 +78,29 @@
     .user-profile-box:hover { background: var(--pink-soft); }
 
     .main-content {
-      margin-left: 220px;
+      margin-left: 225px;
       flex: 1;
       padding: 24px 20px 60px;
       display: flex;
       justify-content: center;
     }
-    .content-wrapper { width: 100%; max-width: 620px; }
+    .content-wrapper { width: 100%; max-width: 640px; }
 
     @media (max-width: 768px) {
       .app-layout { flex-direction: column; }
       .left-sidebar {
         position: sticky; width: 100%; height: auto;
         flex-direction: row; align-items: center; justify-content: space-between;
-        padding: 10px 12px; border-right: none; border-bottom: 2px solid #FFF0F3;
+        padding: 10px 10px; border-right: none; border-bottom: 2px solid #FFF0F3;
+        gap: 6px;
       }
-      .brand-logo { border: none; padding: 0; margin: 0; font-size: 1.05rem; }
+      .brand-logo { border: none; padding: 0; margin: 0; font-size: 0.98rem; }
       .sidebar-menu-group { display: flex; gap: 4px; }
-      .nav-item-btn { padding: 8px 10px; margin: 0; font-size: 0.8rem; gap: 5px; }
-      .nav-item-btn .icon { font-size: 1rem; }
-      .user-profile-box { margin: 0; padding: 6px 10px; font-size: 0.8rem; }
-      .main-content { margin-left: 0; padding: 16px 12px 40px; }
+      .nav-item-btn { padding: 7px 9px; margin: 0; font-size: 0.78rem; gap: 4px; }
+      .nav-item-btn .icon { font-size: 0.95rem; }
+      .user-profile-box { margin: 0; padding: 5px 9px; font-size: 0.78rem; }
+      .user-profile-box .small { display: none; }
+      .main-content { margin-left: 0; padding: 14px 10px 40px; }
     }
 
     .cute-card {
@@ -129,6 +134,7 @@
       font-size: 0.9rem;
       transition: 0.2s;
       user-select: none;
+      white-space: nowrap;
     }
     .member-chip.active {
       background: var(--pink-soft);
@@ -159,6 +165,7 @@
       border: 1px solid #DEE2E6;
       user-select: none;
       transition: 0.15s;
+      white-space: nowrap;
     }
     .mini-chip.selected {
       background: #FF758F;
@@ -169,10 +176,30 @@
       background: linear-gradient(135deg, #FF758F 0%, #FF8FA3 100%);
       color: white; border: none; border-radius: 16px; padding: 12px; font-weight: 800;
       box-shadow: 0 6px 15px rgba(255, 117, 143, 0.3);
+      white-space: nowrap;
     }
     .btn-cute:hover { color: white; opacity: 0.95; }
-    .debt-checkbox { width: 22px; height: 22px; accent-color: #20C997; cursor: pointer; }
+    .debt-checkbox {
+      width: 22px; height: 22px; min-width: 22px;
+      accent-color: #20C997; cursor: pointer;
+    }
+    .debt-checkbox:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
     .paid-row { opacity: 0.55; text-decoration: line-through; }
+
+    /* Danh sách tóm tắt món gọn gàng */
+    .summary-pill-list {
+      background: #FFFDFD;
+      border: 1px solid #FFF0F3;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #6E5D55;
+    }
 
     .qr-modal-backdrop {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -202,32 +229,30 @@
 <!-- ỨNG DỤNG CHÍNH VỚI DANH MỤC DỌC BÊN TRÁI -->
 <div id="mainApp" class="app-layout d-none">
   
-  <!-- THANH DANH MỤC DỌC BÊN TRÁI -->
   <aside class="left-sidebar">
     <div class="brand-logo">🍓 Sổ Ăn Uống</div>
     
     <div class="sidebar-menu-group">
       <button class="nav-item-btn active" id="navCreate" onclick="switchTab('Create')">
         <span class="icon">➕</span>
-        <span>Nhập Bill Mới</span>
+        <span>Nhập Bill</span>
       </button>
       <button class="nav-item-btn" id="navHistory" onclick="switchTab('History')">
         <span class="icon">📜</span>
-        <span>Sổ Bill & Tick</span>
+        <span>Sổ Bill</span>
       </button>
       <button class="nav-item-btn" id="navSummary" onclick="switchTab('Summary')">
         <span class="icon">💝</span>
-        <span>Tổng Kết Chia Tiền</span>
+        <span>Tổng Kết</span>
       </button>
     </div>
 
     <div class="user-profile-box" onclick="switchUser()" title="Bấm để đổi người">
       <div class="small text-muted">Bạn đang dùng</div>
-      <div class="fw-bold" style="color: #D6336C;">👋 <span id="currentUserName"></span> ↻</div>
+      <div class="fw-bold nowrap" style="color: #D6336C;">👋 <span id="currentUserName"></span> ↻</div>
     </div>
   </aside>
 
-  <!-- KHU VỰC NỘI DUNG BÊN PHẢI -->
   <main class="main-content">
     <div class="content-wrapper">
 
@@ -252,7 +277,6 @@
             <select id="payerSelect" class="form-select"></select>
           </div>
 
-          <!-- THÀNH VIÊN & KHÁCH MỜI THAM GIA -->
           <div class="mb-3">
             <label class="form-label small fw-bold d-block">👯‍♀️ Thành viên tham gia bữa ăn</label>
             <div id="attendeesContainer" class="d-flex flex-wrap gap-2 mb-2"></div>
@@ -260,7 +284,7 @@
             <div class="input-group input-group-sm mt-2" style="max-width: 340px;">
               <input type="text" id="guestNameInput" class="form-control" placeholder="Tên bạn đi cùng (VD: Bạn Huy)..." 
                      onkeypress="if(event.key==='Enter'){event.preventDefault(); addGuest();}">
-              <button class="btn fw-bold" type="button" style="background: #FFF3CD; color: #997404; border: 1.5px solid #FFDA6A; border-top-right-radius: 14px; border-bottom-right-radius: 14px;" onclick="addGuest()">
+              <button class="btn fw-bold nowrap" type="button" style="background: #FFF3CD; color: #997404; border: 1.5px solid #FFDA6A; border-top-right-radius: 14px; border-bottom-right-radius: 14px;" onclick="addGuest()">
                 + Thêm bạn
               </button>
             </div>
@@ -268,42 +292,39 @@
 
           <hr class="my-3" style="border-color: #FFE5EC;">
 
-          <!-- DANH SÁCH MÓN (CHUNG & RIÊNG) -->
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="small fw-bold">🍜 Chi tiết món (Chọn người chia từng món):</span>
-            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold" style="background: var(--pink-soft); color: #D6336C;" onclick="addItemRow()">+ Thêm món</button>
+          <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+            <span class="small fw-bold">🍜 Chi tiết món (Chọn người chia):</span>
+            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold nowrap" style="background: var(--pink-soft); color: #D6336C;" onclick="addItemRow()">+ Thêm món</button>
           </div>
           
           <div id="itemsContainer"></div>
 
-          <!-- Phí ship / Giảm giá -->
-          <div class="mt-2 p-2 px-3 rounded-3 d-flex justify-content-between align-items-center" style="background: #FFF8F3; border: 1px dashed #F3D8DF;">
-            <span class="small fw-bold">🛵 Phí ship / Giảm giá (chia đều):</span>
-            <input type="text" inputmode="numeric" id="sharedAmount" class="form-control form-control-sm w-50 text-end" placeholder="0 (VD: -15.000)" oninput="formatMoneyInput(this, true); recalculate();">
+          <div class="mt-2 p-2 px-3 rounded-3 d-flex justify-content-between align-items-center gap-2" style="background: #FFF8F3; border: 1px dashed #F3D8DF;">
+            <span class="small fw-bold">🛵 Ship / Giảm giá (chia đều):</span>
+            <input type="text" inputmode="numeric" id="sharedAmount" class="form-control form-control-sm text-end" style="max-width: 150px;" placeholder="0 (VD: -15.000)" oninput="formatMoneyInput(this, true); recalculate();">
           </div>
 
-          <!-- Bảng xem trước tiền từng người -->
           <div id="itemizedPreviewBox" class="mt-3 p-3 rounded-3" style="background: #F8F9FA; font-size: 0.88rem;"></div>
 
           <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
             <span class="fw-bold">Tổng cộng bill:</span>
-            <span class="fs-4 fw-bold text-danger" id="finalTotalDisplay">0 đ</span>
+            <span class="fs-4 fw-bold text-danger nowrap" id="finalTotalDisplay">0 đ</span>
           </div>
 
           <div class="d-flex gap-2 mt-3">
-            <button type="button" id="btnSendEmail" class="btn btn-outline-danger rounded-4 fw-bold px-3" onclick="sendCuteEmailNotification()">
+            <button type="button" id="btnSendEmail" class="btn btn-outline-danger rounded-4 fw-bold px-3 nowrap" onclick="sendCuteEmailNotification()">
               💌 Gửi Email
             </button>
-            <button id="btnSave" class="btn btn-cute flex-grow-1" onclick="submitBill()">✨ Lưu Bill & Tạo Mã QR ✨</button>
+            <button id="btnSave" class="btn btn-cute flex-grow-1" onclick="submitBill()">✨ Lưu Bill & Tạo QR ✨</button>
           </div>
         </div>
       </div>
 
       <!-- TAB 2: SỔ BILL CŨ & TICK ĐÁNH DẤU ĐÃ GỬI -->
       <div id="viewHistory" class="tab-view d-none">
-        <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+        <div class="d-flex justify-content-between align-items-center mb-3 px-1 gap-2">
           <h5 class="fw-bold m-0" style="color: var(--pink-main);">📜 Sổ Bill & Đánh Dấu Đã Gửi</h5>
-          <button class="btn btn-sm btn-light rounded-pill fw-bold border" onclick="refreshData()">🔄 Tải lại</button>
+          <button class="btn btn-sm btn-light rounded-pill fw-bold border nowrap" onclick="refreshData()">🔄 Tải lại</button>
         </div>
         <div id="historyListContainer"></div>
       </div>
@@ -335,7 +356,7 @@
 
 <script>
   // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
-  const API_URL = "https://script.google.com/macros/s/AKfycby_JGVIx9THdVDTvbrCx4-zrpd_OEUL-2Mb3wmxT_CF43t-x6Eji9GGPIXpXPo6cjR5Fg/exec";
+  const API_URL = "https://script.google.com/macros/s/DÁN_MÃ_CỦA_BẠN_VÀO_ĐÂY/exec";
 
   let appData = { members: [], bills: [], debts: [] };
   let currentUser = null;
@@ -362,7 +383,6 @@
     return (isNeg ? -1 : 1) * parseInt(digits, 10);
   }
 
-  // Hàm gọi API Apps Script từ Vercel
   async function callApi(payload = null) {
     if (!payload) {
       const res = await fetch(API_URL);
@@ -370,7 +390,7 @@
     } else {
       const res = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Dùng text/plain để tránh lỗi CORS preflight trên Vercel
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
       return await res.json();
@@ -567,7 +587,7 @@
           </div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-1">
-          <small class="text-muted me-1" style="font-size:0.75rem;">Chia cho:</small>
+          <small class="text-muted me-1 nowrap" style="font-size:0.75rem;">Chia cho:</small>
           <span class="consumer-chips-wrap d-inline-flex flex-wrap gap-1">${chipsHtml}</span>
           <span class="mini-chip" style="background:#E0F7FA; color:#00838F; border-color:#80DEEA;" onclick="selectAllConsumers('${rowId}')">Tất cả</span>
         </div>
@@ -633,13 +653,13 @@
       splits.map(s => {
         const isGuest = guestList.includes(s.person);
         return `
-          <div class="d-flex justify-content-between py-1 border-bottom border-light">
+          <div class="d-flex justify-content-between align-items-start gap-2 py-1 border-bottom border-light">
             <span>
               <strong>${s.person}</strong> 
               ${isGuest ? '<span class="badge bg-warning text-dark" style="font-size:0.65rem;">Bạn ngoài</span>' : ''}
               <small class="text-muted">(${s.note})</small>
             </span>
-            <span class="fw-bold text-danger">${s.amount.toLocaleString('vi-VN')} đ</span>
+            <span class="fw-bold text-danger nowrap">${s.amount.toLocaleString('vi-VN')} đ</span>
           </div>
         `;
       }).join('');
@@ -648,7 +668,6 @@
     return { splits, total };
   }
 
-  // Gửi email cảm ơn kèm chi tiết tiền ăn & mã QR
   async function sendCuteEmailNotification() {
     const title = document.getElementById('billTitle').value.trim();
     const date = document.getElementById('billDate').value;
@@ -661,7 +680,7 @@
 
     const btn = document.getElementById('btnSendEmail');
     btn.disabled = true;
-    btn.innerText = 'Đang gửi mail... 🕊️';
+    btn.innerText = 'Đang gửi... 🕊️';
 
     try {
       const res = await callApi({
@@ -684,6 +703,37 @@
     }
   }
 
+  // Gửi email trực tiếp từ từng thẻ Bill trong Sổ Bill (cho cả bill hoặc 1 người riêng lẻ)
+  async function sendBillEmailFromHistory(billId, targetDebtor, btnEl) {
+    const originalText = btnEl.innerHTML;
+    btnEl.disabled = true;
+    btnEl.innerHTML = '🕊️...';
+
+    try {
+      const res = await callApi({
+        action: 'sendBillEmail',
+        billId: billId,
+        targetDebtor: targetDebtor
+      });
+
+      if (res.error) throw new Error(res.error);
+      if (res.message) {
+        alert(res.message);
+      } else {
+        let msg = `💌 Đã gửi thành công ${res.sentCount} chiếc email nhắc nhẹ kèm QR!`;
+        if (res.skippedList && res.skippedList.length > 0) {
+          msg += `\n\n(Bỏ qua ${res.skippedList.join(', ')} do chưa có email trong sheet)`;
+        }
+        alert(msg);
+      }
+    } catch (err) {
+      alert('Lỗi gửi email: ' + err.message);
+    } finally {
+      btnEl.disabled = false;
+      btnEl.innerHTML = originalText;
+    }
+  }
+
   async function submitBill() {
     const title = document.getElementById('billTitle').value.trim();
     const date = document.getElementById('billDate').value;
@@ -694,7 +744,7 @@
 
     const btn = document.getElementById('btnSave');
     btn.disabled = true;
-    btn.innerText = 'Đang lưu vào sổ... ⏳';
+    btn.innerText = 'Đang lưu... ⏳';
 
     try {
       const newData = await callApi({
@@ -715,10 +765,11 @@
       alert('Lỗi lưu bill: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.innerText = '✨ Lưu Bill & Tạo Mã QR ✨';
+      btn.innerText = '✨ Lưu Bill & Tạo QR ✨';
     }
   }
 
+  // --- LOGIC TAB 2: SỔ BILL & CHỈ CHỦ CHI MỚI TICK ĐƯỢC ---
   function renderHistory() {
     const container = document.getElementById('historyListContainer');
     if (appData.bills.length === 0) {
@@ -729,41 +780,73 @@
     container.innerHTML = appData.bills.map(bill => {
       const billDebts = appData.debts.filter(d => d.billId === bill.billId);
       const isDone = bill.status === 'Hoàn tất' || (billDebts.length > 0 && billDebts.every(d => d.isPaid));
+      
+      // Kiểm tra quyền tick: Chỉ chủ chi (người tạo/trả bill) mới được tick
+      const canTick = currentUser && currentUser.toLowerCase() === bill.payer.trim().toLowerCase();
+
+      // Tách từng người trong chuỗi tóm tắt xuống dòng cho dễ đọc, không bị rớt chữ lộn xộn
+      const formattedSummaryLines = bill.summary
+        .split(' | ')
+        .map(line => `<div>• ${line}</div>`)
+        .join('');
 
       const debtsHtml = billDebts.map(d => `
-        <div class="d-flex justify-content-between align-items-center p-2 mt-2 rounded-3 ${d.isPaid ? 'paid-row' : ''}" style="background: #FFF8F3;">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-2 px-3 mt-2 rounded-3 ${d.isPaid ? 'paid-row' : ''}" style="background: #FFF8F3;">
           <div class="d-flex align-items-center gap-2">
             <input type="checkbox" class="debt-checkbox" ${d.isPaid ? 'checked' : ''} 
+              ${!canTick ? 'disabled title="Chỉ ' + bill.payer + ' mới có quyền tick xác nhận đã nhận tiền"' : ''}
               onchange="onCheckDebt(${d.rowIndex}, '${bill.billId}', this.checked)">
             <div>
-              <span class="fw-bold">${d.debtor}</span> <span class="text-muted small">gửi</span> <span class="fw-bold text-primary small">${d.creditor}</span>
-              <div class="fw-bold text-danger small">${d.amount.toLocaleString('vi-VN')} đ</div>
+              <div><span class="fw-bold">${d.debtor}</span> <span class="text-muted small">gửi</span> <span class="fw-bold text-primary small">${d.creditor}</span></div>
+              <div class="fw-bold text-danger small nowrap">${d.amount.toLocaleString('vi-VN')} đ</div>
             </div>
           </div>
-          ${!d.isPaid ? `
-            <button class="btn btn-sm rounded-pill fw-bold px-3" style="background: #E0F7FA; color: #00838F;"
-              onclick="openQrModal('${d.creditor}', '${d.debtor}', ${d.amount}, '${bill.title}')">
-              📲 QR
-            </button>
-          ` : '<span class="badge bg-success rounded-pill">Đã gửi</span>'}
+          <div class="d-flex align-items-center gap-1 nowrap">
+            ${!d.isPaid ? `
+              <button class="btn btn-sm rounded-pill fw-bold px-2 nowrap" style="background: #FFE5EC; color: #D6336C;"
+                onclick="sendBillEmailFromHistory('${bill.billId}', '${d.debtor}', this)" title="Gửi email nhắc nhẹ cho ${d.debtor}">
+                💌
+              </button>
+              <button class="btn btn-sm rounded-pill fw-bold px-3 nowrap" style="background: #E0F7FA; color: #00838F;"
+                onclick="openQrModal('${d.creditor}', '${d.debtor}', ${d.amount}, '${bill.title}')">
+                📲 QR
+              </button>
+            ` : '<span class="badge bg-success rounded-pill nowrap">Đã gửi</span>'}
+          </div>
         </div>
       `).join('');
 
       return `
         <div class="cute-card">
-          <div class="d-flex justify-content-between align-items-start">
+          <div class="d-flex justify-content-between align-items-start gap-2">
             <div>
-              <span class="badge rounded-pill mb-1" style="background: ${isDone ? '#D4EDDA; color:#155724' : '#FFE5EC; color:#D6336C'};">
-                ${isDone ? '✅ Hoàn tất' : '⏳ Đang chờ gửi'}
-              </span>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill nowrap" style="background: ${isDone ? '#D4EDDA; color:#155724' : '#FFE5EC; color:#D6336C'};">
+                  ${isDone ? '✅ Hoàn tất' : '⏳ Đang chờ gửi'}
+                </span>
+                ${!isDone && billDebts.length > 0 ? `
+                  <button class="btn btn-sm rounded-pill fw-bold py-0 px-2 nowrap" style="font-size: 0.76rem; background: #FFF0F3; color: #D6336C; border: 1px solid #FFCCD5;"
+                    onclick="sendBillEmailFromHistory('${bill.billId}', null, this)">
+                    💌 Gửi mail bill này
+                  </button>
+                ` : ''}
+              </div>
               <h6 class="fw-bold m-0">${bill.title}</h6>
               <small class="text-muted">📅 ${bill.date} • Chủ chi: <strong>${bill.payer}</strong></small>
             </div>
-            <div class="text-end">
+            <div class="text-end nowrap">
               <div class="fw-bold text-danger fs-6">${bill.totalAmount.toLocaleString('vi-VN')} đ</div>
             </div>
           </div>
-          <div class="small text-muted mt-2 pt-2 border-top">${bill.summary}</div>
+
+          <div class="summary-pill-list">${formattedSummaryLines}</div>
+
+          ${!canTick && !isDone && billDebts.length > 0 ? `
+            <div class="small text-muted mt-2 fst-italic" style="font-size: 0.76rem;">
+              🔒 Chỉ <strong>${bill.payer}</strong> (chủ chi) mới tick đánh dấu đã nhận tiền được nhé
+            </div>
+          ` : ''}
+
           ${debtsHtml}
         </div>
       `;
@@ -828,15 +911,15 @@
     });
 
     container.innerHTML = Object.values(pairMap).map(item => `
-      <div class="d-flex justify-content-between align-items-center p-3 rounded-4" style="background: #FFF0F3;">
+      <div class="d-flex justify-content-between align-items-center gap-2 p-3 rounded-4" style="background: #FFF0F3;">
         <div>
           <span class="fw-bold fs-6">${item.debtor}</span>
           <span class="text-muted mx-1 small">gửi</span>
           <span class="fw-bold fs-6 text-primary">${item.creditor}</span>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 nowrap">
           <span class="fw-bold text-danger fs-6">${item.total.toLocaleString('vi-VN')} đ</span>
-          <button class="btn btn-sm rounded-pill fw-bold" style="background: #FFFFFF; color: #00838F; border: 1px solid #80DEEA;"
+          <button class="btn btn-sm rounded-pill fw-bold nowrap" style="background: #FFFFFF; color: #00838F; border: 1px solid #80DEEA;"
             onclick="openQrModal('${item.creditor}', '${item.debtor}', ${item.total}, 'Gui tien an uong')">
             📲 QR Gộp
           </button>
