@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SỔ CHI TIÊU CỦA TỤI MÌNH NÈ! 🍜</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFF8F3;
+      --pink-main: #FF758F;
+      --pink-soft: #FFE5EC;
+      --mint-soft: #E0F7FA;
+      --text-dark: #4A3B32;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      margin: 0;
+    }
+    .app-layout { display: flex; min-height: 100vh; }
+    .left-sidebar {
+      width: 220px;
+      background: #FFFFFF;
+      border-right: 2px solid #FFF0F3;
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 1000;
+      box-shadow: 4px 0 20px rgba(255, 117, 143, 0.06);
+    }
+    .brand-logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--pink-main);
+      padding: 0 10px 20px;
+      border-bottom: 1.5px dashed #FFE5EC;
+      margin-bottom: 16px;
+    }
+    .nav-item-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #8C6D76;
+      margin-bottom: 8px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .nav-item-btn:hover { background: #FFF8F3; color: var(--pink-main); }
+    .nav-item-btn.active { background: var(--pink-soft); color: #D6336C; }
+    .nav-item-btn .icon { font-size: 1.25rem; }
+
+    .user-profile-box {
+      margin-top: auto;
+      background: #FFF8F3;
+      border: 1.5px solid #FFE5EC;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .user-profile-box:hover { background: var(--pink-soft); }
+
+    .main-content {
+      margin-left: 220px;
+      flex: 1;
+      padding: 24px 20px 60px;
+      display: flex;
+      justify-content: center;
+    }
+    .content-wrapper { width: 100%; max-width: 620px; }
+
+    @media (max-width: 768px) {
+      .app-layout { flex-direction: column; }
+      .left-sidebar {
+        position: sticky; width: 100%; height: auto;
+        flex-direction: row; align-items: center; justify-content: space-between;
+        padding: 10px 12px; border-right: none; border-bottom: 2px solid #FFF0F3;
+      }
+      .brand-logo { border: none; padding: 0; margin: 0; font-size: 1.05rem; }
+      .sidebar-menu-group { display: flex; gap: 4px; }
+      .nav-item-btn { padding: 8px 10px; margin: 0; font-size: 0.8rem; gap: 5px; }
+      .nav-item-btn .icon { font-size: 1rem; }
+      .user-profile-box { margin: 0; padding: 6px 10px; font-size: 0.8rem; }
+      .main-content { margin-left: 0; padding: 16px 12px 40px; }
+    }
+
+    .cute-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(255, 117, 143, 0.09);
+      border: 2px solid #FFF0F3;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-control, .form-select {
+      border-radius: 14px;
+      border: 1.5px solid #F3D8DF;
+      padding: 9px 13px;
+      font-weight: 600;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--pink-main);
+      box-shadow: 0 0 0 0.2rem rgba(255, 117, 143, 0.2);
+    }
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 50px;
+      background: #F8F9FA;
+      border: 2px solid #E9ECEF;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      user-select: none;
+    }
+    .member-chip.active {
+      background: var(--pink-soft);
+      border-color: var(--pink-main);
+      color: #D6336C;
+    }
+    .guest-chip {
+      background: #FFF3CD !important;
+      border-color: #FFDA6A !important;
+      color: #997404 !important;
+    }
+    .item-box {
+      background: #FFF9FB;
+      border: 1.5px solid #FFE5EC;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .mini-chip {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #F1F3F5;
+      color: #868E96;
+      border: 1px solid #DEE2E6;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .mini-chip.selected {
+      background: #FF758F;
+      color: #FFFFFF;
+      border-color: #FF758F;
+    }
+    .btn-cute {
+      background: linear-gradient(135deg, #FF758F 0%, #FF8FA3 100%);
+      color: white; border: none; border-radius: 16px; padding: 12px; font-weight: 800;
+      box-shadow: 0 6px 15px rgba(255, 117, 143, 0.3);
+    }
+    .btn-cute:hover { color: white; opacity: 0.95; }
+    .debt-checkbox { width: 22px; height: 22px; accent-color: #20C997; cursor: pointer; }
+    .paid-row { opacity: 0.55; text-decoration: line-through; }
+
+    .qr-modal-backdrop {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); z-index: 2000;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .qr-modal-box {
+      background: white; border-radius: 24px; padding: 24px; max-width: 360px; width: 100%;
+      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<!-- MÀN HÌNH CHỌN NGƯỜI DÙNG -->
+<div id="welcomeScreen" class="container mt-5" style="max-width: 440px;">
+  <div class="cute-card text-center">
+    <div style="font-size: 3.5rem;">🧸🍜</div>
+    <h4 class="fw-bold mt-2" style="color: var(--pink-main);">Chào bạn! Chọn tên của mình nhé</h4>
+    <p class="text-muted small">Mình sẽ tự động chọn bạn làm người trả bill mặc định nha</p>
+    <div id="loginMemberList" class="d-grid gap-2 mt-3">
+      <div class="spinner-border text-danger mx-auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ỨNG DỤNG CHÍNH VỚI DANH MỤC DỌC BÊN TRÁI -->
+<div id="mainApp" class="app-layout d-none">
+  
+  <!-- THANH DANH MỤC DỌC BÊN TRÁI -->
+  <aside class="left-sidebar">
+    <div class="brand-logo">🍓 Sổ Ăn Uống</div>
+    
+    <div class="sidebar-menu-group">
+      <button class="nav-item-btn active" id="navCreate" onclick="switchTab('Create')">
+        <span class="icon">➕</span>
+        <span>Nhập Bill Mới</span>
+      </button>
+      <button class="nav-item-btn" id="navHistory" onclick="switchTab('History')">
+        <span class="icon">📜</span>
+        <span>Sổ Bill & Tick</span>
+      </button>
+      <button class="nav-item-btn" id="navSummary" onclick="switchTab('Summary')">
+        <span class="icon">💝</span>
+        <span>Tổng Kết Chia Tiền</span>
+      </button>
+    </div>
+
+    <div class="user-profile-box" onclick="switchUser()" title="Bấm để đổi người">
+      <div class="small text-muted">Bạn đang dùng</div>
+      <div class="fw-bold" style="color: #D6336C;">👋 <span id="currentUserName"></span> ↻</div>
+    </div>
+  </aside>
+
+  <!-- KHU VỰC NỘI DUNG BÊN PHẢI -->
+  <main class="main-content">
+    <div class="content-wrapper">
+
+      <!-- TAB 1: NHẬP HÓA ĐƠN MỚI -->
+      <div id="viewCreate" class="tab-view">
+        <div class="cute-card">
+          <h5 class="fw-bold mb-3" style="color: var(--pink-main);">📝 Ghi Bữa Ăn Mới</h5>
+          
+          <div class="row g-2 mb-3">
+            <div class="col-5">
+              <label class="form-label small fw-bold">📅 Ngày ăn</label>
+              <input type="date" id="billDate" class="form-control">
+            </div>
+            <div class="col-7">
+              <label class="form-label small fw-bold">🍲 Quán / Nội dung</label>
+              <input type="text" id="billTitle" class="form-control" placeholder="VD: Lẩu Thái, Trà sữa...">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">💸 Người trả bill trước (Chủ chi)</label>
+            <select id="payerSelect" class="form-select"></select>
+          </div>
+
+          <!-- THÀNH VIÊN & KHÁCH MỜI THAM GIA -->
+          <div class="mb-3">
+            <label class="form-label small fw-bold d-block">👯‍♀️ Thành viên tham gia bữa ăn</label>
+            <div id="attendeesContainer" class="d-flex flex-wrap gap-2 mb-2"></div>
+            
+            <div class="input-group input-group-sm mt-2" style="max-width: 340px;">
+              <input type="text" id="guestNameInput" class="form-control" placeholder="Tên bạn đi cùng (VD: Bạn Huy)..." 
+                     onkeypress="if(event.key==='Enter'){event.preventDefault(); addGuest();}">
+              <button class="btn fw-bold" type="button" style="background: #FFF3CD; color: #997404; border: 1.5px solid #FFDA6A; border-top-right-radius: 14px; border-bottom-right-radius: 14px;" onclick="addGuest()">
+                + Thêm bạn
+              </button>
+            </div>
+          </div>
+
+          <hr class="my-3" style="border-color: #FFE5EC;">
+
+          <!-- DANH SÁCH MÓN (CHUNG & RIÊNG) -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold">🍜 Chi tiết món (Chọn người chia từng món):</span>
+            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold" style="background: var(--pink-soft); color: #D6336C;" onclick="addItemRow()">+ Thêm món</button>
+          </div>
+          
+          <div id="itemsContainer"></div>
+
+          <!-- Phí ship / Giảm giá -->
+          <div class="mt-2 p-2 px-3 rounded-3 d-flex justify-content-between align-items-center" style="background: #FFF8F3; border: 1px dashed #F3D8DF;">
+            <span class="small fw-bold">🛵 Phí ship / Giảm giá (chia đều):</span>
+            <input type="text" inputmode="numeric" id="sharedAmount" class="form-control form-control-sm w-50 text-end" placeholder="0 (VD: -15.000)" oninput="formatMoneyInput(this, true); recalculate();">
+          </div>
+
+          <!-- Bảng xem trước tiền từng người -->
+          <div id="itemizedPreviewBox" class="mt-3 p-3 rounded-3" style="background: #F8F9FA; font-size: 0.88rem;"></div>
+
+          <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Tổng cộng bill:</span>
+            <span class="fs-4 fw-bold text-danger" id="finalTotalDisplay">0 đ</span>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button type="button" id="btnSendEmail" class="btn btn-outline-danger rounded-4 fw-bold px-3" onclick="sendCuteEmailNotification()">
+              💌 Gửi Email
+            </button>
+            <button id="btnSave" class="btn btn-cute flex-grow-1" onclick="submitBill()">✨ Lưu Bill & Tạo Mã QR ✨</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SỔ BILL CŨ & TICK ĐÁNH DẤU ĐÃ GỬI -->
+      <div id="viewHistory" class="tab-view d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+          <h5 class="fw-bold m-0" style="color: var(--pink-main);">📜 Sổ Bill & Đánh Dấu Đã Gửi</h5>
+          <button class="btn btn-sm btn-light rounded-pill fw-bold border" onclick="refreshData()">🔄 Tải lại</button>
+        </div>
+        <div id="historyListContainer"></div>
+      </div>
+
+      <!-- TAB 3: TỔNG KẾT CHIA TIỀN -->
+      <div id="viewSummary" class="tab-view d-none">
+        <div class="cute-card">
+          <h5 class="fw-bold text-center mb-2" style="color: var(--pink-main);">💝 Tổng Kết Chia Tiền</h5>
+          <p class="text-muted small text-center mb-3">Tổng hợp các phần tiền ăn <strong>chưa tick đã gửi</strong> trong sổ</p>
+          <div id="debtSummaryContainer" class="d-flex flex-column gap-2"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- POPUP MÃ QR KÈM SỐ TIỀN -->
+<div id="qrModal" class="qr-modal-backdrop d-none" onclick="closeQrModal(event)">
+  <div class="qr-modal-box" onclick="event.stopPropagation()">
+    <h5 class="fw-bold text-primary mb-1" id="qrModalTitle">Quét mã chuyển khoản</h5>
+    <div class="small text-muted mb-2" id="qrModalSub"></div>
+    <div class="fs-4 fw-bold text-danger my-1" id="qrModalAmount"></div>
+    <div id="qrModalImage" class="my-2"></div>
+    <div class="p-2 rounded-3 bg-light small fw-bold mb-3" id="qrModalBankText"></div>
+    <button class="btn btn-secondary rounded-pill w-100 fw-bold" onclick="document.getElementById('qrModal').classList.add('d-none')">Đóng lại</button>
+  </div>
+</div>
+
+<script>
+  // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
+  const API_URL = "https://script.google.com/macros/s/AKfycby_JGVIx9THdVDTvbrCx4-zrpd_OEUL-2Mb3wmxT_CF43t-x6Eji9GGPIXpXPo6cjR5Fg/exec";
+
+  let appData = { members: [], bills: [], debts: [] };
+  let currentUser = null;
+  let selectedAttendees = new Set();
+  let guestList = [];
+
+  function formatMoneyInput(inputEl, allowNegative = false) {
+    let val = inputEl.value;
+    let isNeg = allowNegative && val.startsWith('-');
+    let digits = val.replace(/\D/g, '');
+    if (!digits) {
+      inputEl.value = isNeg ? '-' : '';
+      return;
+    }
+    let formatted = Number(digits).toLocaleString('vi-VN');
+    inputEl.value = (isNeg ? '-' : '') + formatted;
+  }
+
+  function parseMoney(str) {
+    if (!str) return 0;
+    const isNeg = str.toString().trim().startsWith('-');
+    const digits = str.toString().replace(/\D/g, '');
+    if (!digits) return 0;
+    return (isNeg ? -1 : 1) * parseInt(digits, 10);
+  }
+
+  // Hàm gọi API Apps Script từ Vercel
+  async function callApi(payload = null) {
+    if (!payload) {
+      const res = await fetch(API_URL);
+      return await res.json();
+    } else {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Dùng text/plain để tránh lỗi CORS preflight trên Vercel
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+  }
+
+  window.onload = async function() {
+    document.getElementById('billDate').valueAsDate = new Date();
+    try {
+      const data = await callApi();
+      onDataLoaded(data);
+    } catch (err) {
+      document.getElementById('loginMemberList').innerHTML = `
+        <div class="alert alert-danger small">Không kết nối được với Google Sheets. Kiểm tra lại biến API_URL nhé!</div>
+      `;
+    }
+  };
+
+  async function refreshData() {
+    const data = await callApi();
+    appData = data;
+    renderHistory();
+    renderSummary();
+  }
+
+  function onDataLoaded(data) {
+    appData = data;
+    const loginList = document.getElementById('loginMemberList');
+    loginList.innerHTML = appData.members.map(m => `
+      <button class="btn btn-outline-danger rounded-pill py-2 fw-bold" onclick="selectUser('${m.name}')">
+        🌸 Mình là ${m.name}
+      </button>
+    `).join('');
+
+    const savedUser = localStorage.getItem('cute_bill_user');
+    if (savedUser && appData.members.some(m => m.name === savedUser)) {
+      selectUser(savedUser);
+    }
+  }
+
+  function selectUser(name) {
+    currentUser = name;
+    localStorage.setItem('cute_bill_user', name);
+    
+    document.getElementById('welcomeScreen').classList.add('d-none');
+    document.getElementById('mainApp').classList.remove('d-none');
+    document.getElementById('currentUserName').innerText = name;
+
+    const payerSelect = document.getElementById('payerSelect');
+    payerSelect.innerHTML = appData.members.map(m => {
+      const bankLabel = m.bank ? ` (${m.bank})` : '';
+      return `<option value="${m.name}" ${m.name === name ? 'selected' : ''}>${m.name}${bankLabel}</option>`;
+    }).join('');
+
+    guestList = [];
+    selectedAttendees = new Set(appData.members.map(m => m.name));
+    renderAttendees();
+    resetItemRows();
+    renderHistory();
+    renderSummary();
+  }
+
+  function switchUser() {
+    localStorage.removeItem('cute_bill_user');
+    document.getElementById('mainApp').classList.add('d-none');
+    document.getElementById('welcomeScreen').classList.remove('d-none');
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('d-none'));
+    document.querySelectorAll('.nav-item-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('view' + tabName).classList.remove('d-none');
+    document.getElementById('nav' + tabName).classList.add('active');
+    if (tabName === 'History') renderHistory();
+    if (tabName === 'Summary') renderSummary();
+  }
+
+  function addGuest() {
+    const input = document.getElementById('guestNameInput');
+    const rawName = input.value.trim();
+    if (!rawName) return;
+
+    const allNames = [...appData.members.map(m => m.name), ...guestList];
+    if (allNames.some(n => n.toLowerCase() === rawName.toLowerCase())) {
+      return alert('Tên này đã có trong danh sách rồi nè!');
+    }
+
+    guestList.push(rawName);
+    selectedAttendees.add(rawName);
+    input.value = '';
+    
+    renderAttendees();
+    syncItemConsumerChips();
+  }
+
+  function removeGuest(guestName, event) {
+    event.stopPropagation();
+    guestList = guestList.filter(g => g !== guestName);
+    selectedAttendees.delete(guestName);
+    renderAttendees();
+    syncItemConsumerChips();
+  }
+
+  function renderAttendees() {
+    const container = document.getElementById('attendeesContainer');
+    
+    const memberHtml = appData.members.map(m => {
+      const isSelected = selectedAttendees.has(m.name);
+      return `
+        <div class="member-chip ${isSelected ? 'active' : ''}" onclick="toggleAttendee('${m.name}')">
+          <span>${isSelected ? '💖' : '⚪'}</span>
+          <span>${m.name}</span>
+        </div>
+      `;
+    }).join('');
+
+    const guestHtml = guestList.map(g => `
+      <div class="member-chip active guest-chip">
+        <span>🌼</span>
+        <span>${g}</span>
+        <span class="ms-1 text-danger fw-bold" onclick="removeGuest('${g}', event)" title="Xóa bạn">✕</span>
+      </div>
+    `).join('');
+
+    container.innerHTML = memberHtml + guestHtml;
+    recalculate();
+  }
+
+  function toggleAttendee(name) {
+    if (selectedAttendees.has(name)) {
+      if (selectedAttendees.size === 1) return alert('Cần có ít nhất 1 người tham gia nhé! 🥺');
+      selectedAttendees.delete(name);
+    } else {
+      selectedAttendees.add(name);
+    }
+    renderAttendees();
+    syncItemConsumerChips();
+  }
+
+  function syncItemConsumerChips() {
+    const attendees = Array.from(selectedAttendees);
+    document.querySelectorAll('.item-box').forEach(box => {
+      const chipContainer = box.querySelector('.consumer-chips-wrap');
+      const currentlySelected = new Set(
+        Array.from(chipContainer.querySelectorAll('.mini-chip.selected[data-person]'))
+             .map(c => c.getAttribute('data-person'))
+      );
+
+      chipContainer.innerHTML = attendees.map(name => {
+        const isChecked = currentlySelected.has(name) || guestList.includes(name);
+        return `
+          <span class="mini-chip ${isChecked ? 'selected' : ''}" 
+                data-person="${name}" 
+                onclick="toggleItemConsumer(this)">
+            ${name}
+          </span>
+        `;
+      }).join('');
+    });
+    recalculate();
+  }
+
+  function resetItemRows() {
+    const container = document.getElementById('itemsContainer');
+    container.innerHTML = '';
+    addItemRow('', Array.from(selectedAttendees));
+  }
+
+  function addItemRow(defaultName = '', preselectedPeople = null) {
+    const container = document.getElementById('itemsContainer');
+    const rowId = 'item_' + Math.random().toString(36).substr(2, 7);
+    const attendees = Array.from(selectedAttendees);
+    const activeSet = new Set(preselectedPeople || attendees);
+
+    const chipsHtml = attendees.map(name => `
+      <span class="mini-chip ${activeSet.has(name) ? 'selected' : ''}" 
+            data-person="${name}" 
+            onclick="toggleItemConsumer(this)">
+        ${name}
+      </span>
+    `).join('');
+
+    const html = `
+      <div class="item-box" id="${rowId}">
+        <div class="row g-2 align-items-center mb-2">
+          <div class="col-6">
+            <input type="text" class="form-control form-control-sm note-input" value="${defaultName}" placeholder="Tên món (VD: Lẩu, Cơm...)">
+          </div>
+          <div class="col-5">
+            <input type="text" inputmode="numeric" class="form-control form-control-sm amount-input text-end fw-bold text-danger" placeholder="Giá tiền" oninput="formatMoneyInput(this, false); recalculate();">
+          </div>
+          <div class="col-1 text-end">
+            <span style="cursor:pointer; color:#FF758F; font-weight:bold;" onclick="document.getElementById('${rowId}').remove(); recalculate();">✕</span>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-1">
+          <small class="text-muted me-1" style="font-size:0.75rem;">Chia cho:</small>
+          <span class="consumer-chips-wrap d-inline-flex flex-wrap gap-1">${chipsHtml}</span>
+          <span class="mini-chip" style="background:#E0F7FA; color:#00838F; border-color:#80DEEA;" onclick="selectAllConsumers('${rowId}')">Tất cả</span>
+        </div>
+      </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+    recalculate();
+  }
+
+  function toggleItemConsumer(chipEl) {
+    const parentBox = chipEl.closest('.item-box');
+    const selectedCount = parentBox.querySelectorAll('.mini-chip.selected[data-person]').length;
+    if (chipEl.classList.contains('selected') && selectedCount === 1) {
+      return alert('Mỗi món phải chọn ít nhất 1 người nha!');
+    }
+    chipEl.classList.toggle('selected');
+    recalculate();
+  }
+
+  function selectAllConsumers(rowId) {
+    const box = document.getElementById(rowId);
+    box.querySelectorAll('.mini-chip[data-person]').forEach(c => c.classList.add('selected'));
+    recalculate();
+  }
+
+  function recalculate() {
+    const attendees = Array.from(selectedAttendees);
+    const personTotals = {}, personNotes = {};
+    attendees.forEach(p => { personTotals[p] = 0; personNotes[p] = []; });
+
+    document.querySelectorAll('.item-box').forEach(box => {
+      const note = box.querySelector('.note-input').value.trim() || 'Món ăn';
+      const amount = parseMoney(box.querySelector('.amount-input').value);
+      const selectedChips = Array.from(box.querySelectorAll('.mini-chip.selected[data-person]'));
+      const consumers = selectedChips.map(c => c.getAttribute('data-person')).filter(p => personTotals[p] !== undefined);
+
+      if (amount > 0 && consumers.length > 0) {
+        const splitAmt = amount / consumers.length;
+        const label = consumers.length > 1 ? `${note} (chung ${consumers.length}n)` : note;
+        consumers.forEach(p => {
+          personTotals[p] += splitAmt;
+          personNotes[p].push(label);
+        });
+      }
+    });
+
+    const shared = parseMoney(document.getElementById('sharedAmount').value);
+    const perPersonShared = attendees.length > 0 ? (shared / attendees.length) : 0;
+
+    let total = 0;
+    const splits = attendees.map(person => {
+      const finalAmt = Math.max(0, Math.round(personTotals[person] + perPersonShared));
+      total += finalAmt;
+      return {
+        person: person,
+        amount: finalAmt,
+        note: personNotes[person].join(', ') || 'Không gọi món'
+      };
+    });
+
+    const previewBox = document.getElementById('itemizedPreviewBox');
+    previewBox.innerHTML = `<div class="fw-bold mb-1 text-muted">👀 Tạm tính từng người:</div>` + 
+      splits.map(s => {
+        const isGuest = guestList.includes(s.person);
+        return `
+          <div class="d-flex justify-content-between py-1 border-bottom border-light">
+            <span>
+              <strong>${s.person}</strong> 
+              ${isGuest ? '<span class="badge bg-warning text-dark" style="font-size:0.65rem;">Bạn ngoài</span>' : ''}
+              <small class="text-muted">(${s.note})</small>
+            </span>
+            <span class="fw-bold text-danger">${s.amount.toLocaleString('vi-VN')} đ</span>
+          </div>
+        `;
+      }).join('');
+
+    document.getElementById('finalTotalDisplay').innerText = total.toLocaleString('vi-VN') + ' đ';
+    return { splits, total };
+  }
+
+  // Gửi email cảm ơn kèm chi tiết tiền ăn & mã QR
+  async function sendCuteEmailNotification() {
+    const title = document.getElementById('billTitle').value.trim();
+    const date = document.getElementById('billDate').value;
+    const payer = document.getElementById('payerSelect').value;
+    const calc = recalculate();
+
+    if (!title || calc.total <= 0) {
+      return alert('Bạn nhập tên quán và số tiền các món trước rồi hãy gửi email nha! 🍜');
+    }
+
+    const btn = document.getElementById('btnSendEmail');
+    btn.disabled = true;
+    btn.innerText = 'Đang gửi mail... 🕊️';
+
+    try {
+      const res = await callApi({
+        action: 'sendEmail',
+        data: { date, title, payer, totalAmount: calc.total, splits: calc.splits }
+      });
+
+      if (res.error) throw new Error(res.error);
+
+      let msg = `💌 Đã gửi thành công ${res.sentCount} chiếc email siêu dễ thương!`;
+      if (res.skippedList && res.skippedList.length > 0) {
+        msg += `\n\n(Lưu ý: ${res.skippedList.join(', ')} chưa có địa chỉ email trong sheet ThanhVien nên hệ thống bỏ qua nha)`;
+      }
+      alert(msg);
+    } catch (err) {
+      alert('Có lỗi khi gửi email: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '💌 Gửi Email';
+    }
+  }
+
+  async function submitBill() {
+    const title = document.getElementById('billTitle').value.trim();
+    const date = document.getElementById('billDate').value;
+    const payer = document.getElementById('payerSelect').value;
+    const calc = recalculate();
+
+    if (!title || calc.total <= 0) return alert('Nhập tên quán và số tiền lớn hơn 0đ nha! 🍜');
+
+    const btn = document.getElementById('btnSave');
+    btn.disabled = true;
+    btn.innerText = 'Đang lưu vào sổ... ⏳';
+
+    try {
+      const newData = await callApi({
+        action: 'saveBill',
+        data: { date, title, payer, totalAmount: calc.total, splits: calc.splits }
+      });
+
+      appData = newData;
+      document.getElementById('billTitle').value = '';
+      document.getElementById('sharedAmount').value = '';
+      guestList = [];
+      selectedAttendees = new Set(appData.members.map(m => m.name));
+      renderAttendees();
+      resetItemRows();
+
+      switchTab('History');
+    } catch (err) {
+      alert('Lỗi lưu bill: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '✨ Lưu Bill & Tạo Mã QR ✨';
+    }
+  }
+
+  function renderHistory() {
+    const container = document.getElementById('historyListContainer');
+    if (appData.bills.length === 0) {
+      container.innerHTML = '<div class="cute-card text-center text-muted py-4">Chưa có hóa đơn nào trong sổ 🍃</div>';
+      return;
+    }
+
+    container.innerHTML = appData.bills.map(bill => {
+      const billDebts = appData.debts.filter(d => d.billId === bill.billId);
+      const isDone = bill.status === 'Hoàn tất' || (billDebts.length > 0 && billDebts.every(d => d.isPaid));
+
+      const debtsHtml = billDebts.map(d => `
+        <div class="d-flex justify-content-between align-items-center p-2 mt-2 rounded-3 ${d.isPaid ? 'paid-row' : ''}" style="background: #FFF8F3;">
+          <div class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="debt-checkbox" ${d.isPaid ? 'checked' : ''} 
+              onchange="onCheckDebt(${d.rowIndex}, '${bill.billId}', this.checked)">
+            <div>
+              <span class="fw-bold">${d.debtor}</span> <span class="text-muted small">gửi</span> <span class="fw-bold text-primary small">${d.creditor}</span>
+              <div class="fw-bold text-danger small">${d.amount.toLocaleString('vi-VN')} đ</div>
+            </div>
+          </div>
+          ${!d.isPaid ? `
+            <button class="btn btn-sm rounded-pill fw-bold px-3" style="background: #E0F7FA; color: #00838F;"
+              onclick="openQrModal('${d.creditor}', '${d.debtor}', ${d.amount}, '${bill.title}')">
+              📲 QR
+            </button>
+          ` : '<span class="badge bg-success rounded-pill">Đã gửi</span>'}
+        </div>
+      `).join('');
+
+      return `
+        <div class="cute-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge rounded-pill mb-1" style="background: ${isDone ? '#D4EDDA; color:#155724' : '#FFE5EC; color:#D6336C'};">
+                ${isDone ? '✅ Hoàn tất' : '⏳ Đang chờ gửi'}
+              </span>
+              <h6 class="fw-bold m-0">${bill.title}</h6>
+              <small class="text-muted">📅 ${bill.date} • Chủ chi: <strong>${bill.payer}</strong></small>
+            </div>
+            <div class="text-end">
+              <div class="fw-bold text-danger fs-6">${bill.totalAmount.toLocaleString('vi-VN')} đ</div>
+            </div>
+          </div>
+          <div class="small text-muted mt-2 pt-2 border-top">${bill.summary}</div>
+          ${debtsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function onCheckDebt(rowIndex, billId, isChecked) {
+    const targetDebt = appData.debts.find(d => d.rowIndex === rowIndex);
+    if (targetDebt) targetDebt.isPaid = isChecked;
+    renderHistory();
+    renderSummary();
+
+    await callApi({
+      action: 'toggleDebt',
+      rowIndex: rowIndex,
+      billId: billId,
+      isPaid: isChecked
+    });
+  }
+
+  function openQrModal(creditorName, debtorName, amount, billTitle) {
+    const creditor = appData.members.find(m => m.name === creditorName);
+    if (!creditor || !creditor.stk) {
+      return alert(`Chưa có số tài khoản của ${creditorName} trong sheet ThanhVien!`);
+    }
+
+    document.getElementById('qrModalTitle').innerText = `${debtorName} gửi cho ${creditorName}`;
+    document.getElementById('qrModalSub').innerText = `Nội dung: ${debtorName} gui ${billTitle}`;
+    document.getElementById('qrModalAmount').innerText = `${amount.toLocaleString('vi-VN')} VNĐ`;
+    document.getElementById('qrModalBankText').innerText = `${creditor.bank} • STK: ${creditor.stk}`;
+
+    const bankSlug = creditor.bank.replace(/\s+/g, '');
+    const addInfo = encodeURIComponent(`${debtorName} gui ${billTitle}`);
+    const qrUrl = `https://img.vietqr.io/image/${bankSlug}-${creditor.stk}-compact2.png?amount=${amount}&addInfo=${addInfo}`;
+    
+    document.getElementById('qrModalImage').innerHTML = `
+      <img src="${qrUrl}" style="max-width: 230px; border-radius: 14px; border: 1px solid #eee;" alt="VietQR">
+    `;
+    document.getElementById('qrModal').classList.remove('d-none');
+  }
+
+  function closeQrModal(e) {
+    if (e.target.id === 'qrModal') {
+      document.getElementById('qrModal').classList.add('d-none');
+    }
+  }
+
+  function renderSummary() {
+    const container = document.getElementById('debtSummaryContainer');
+    const unpaid = appData.debts.filter(d => !d.isPaid);
+
+    if (unpaid.length === 0) {
+      container.innerHTML = '<div class="text-center text-success fw-bold py-3">🎉 Tuyệt vời! Mọi người đã gửi đủ tiền cho nhau rồi!</div>';
+      return;
+    }
+
+    const pairMap = {};
+    unpaid.forEach(d => {
+      const key = `${d.debtor}➔${d.creditor}`;
+      if (!pairMap[key]) pairMap[key] = { debtor: d.debtor, creditor: d.creditor, total: 0 };
+      pairMap[key].total += d.amount;
+    });
+
+    container.innerHTML = Object.values(pairMap).map(item => `
+      <div class="d-flex justify-content-between align-items-center p-3 rounded-4" style="background: #FFF0F3;">
+        <div>
+          <span class="fw-bold fs-6">${item.debtor}</span>
+          <span class="text-muted mx-1 small">gửi</span>
+          <span class="fw-bold fs-6 text-primary">${item.creditor}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold text-danger fs-6">${item.total.toLocaleString('vi-VN')} đ</span>
+          <button class="btn btn-sm rounded-pill fw-bold" style="background: #FFFFFF; color: #00838F; border: 1px solid #80DEEA;"
+            onclick="openQrModal('${item.creditor}', '${item.debtor}', ${item.total}, 'Gui tien an uong')">
+            📲 QR Gộp
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
