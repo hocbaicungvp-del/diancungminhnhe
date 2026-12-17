@@ -367,13 +367,13 @@
 
 <script>
   // DÁN LINK WEB APP (/exec) CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
-  const API_URL = https://script.google.com/macros/s/AKfycby_JGVIx9THdVDTvbrCx4-zrpd_OEUL-2Mb3wmxT_CF43t-x6Eji9GGPIXpXPo6cjR5Fg/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycby_JGVIx9THdVDTvbrCx4-zrpd_OEUL-2Mb3wmxT_CF43t-x6Eji9GGPIXpXPo6cjR5Fg/exec";
 
   let appData = { members: [], bills: [], debts: [] };
   let currentUser = null;
   let selectedAttendees = new Set();
   let guestList = [];
-  let editingBillId = null; // Lưu ID bill đang sửa (null nếu đang tạo mới)
+  let editingBillId = null;
 
   function formatMoneyInput(inputEl, allowNegative = false) {
     let val = inputEl.value;
@@ -477,7 +477,6 @@
     if (tabName === 'Summary') renderSummary();
   }
 
-  // Đặt lại form về trạng thái Tạo Bill Mới
   function resetFormToNew() {
     editingBillId = null;
     document.getElementById('formHeaderTitle').innerText = '📝 Ghi Bữa Ăn Mới';
@@ -495,7 +494,6 @@
     resetItemRows();
   }
 
-  // Nạp dữ liệu Bill cũ lên form để Sửa
   function startEditBill(billId) {
     const bill = appData.bills.find(b => b.billId === billId);
     if (!bill) return;
@@ -509,7 +507,6 @@
     document.getElementById('billTitle').value = bill.title;
     document.getElementById('payerSelect').value = bill.payer;
 
-    // Khôi phục danh sách món và người tham gia nếu có rawItemsJson
     let parsedRaw = null;
     try {
       if (bill.rawItemsJson && bill.rawItemsJson.startsWith('{')) {
@@ -541,7 +538,6 @@
         document.getElementById('sharedAmount').value = '';
       }
     } else {
-      // Fallback nếu là bill cũ chưa lưu JSON chi tiết
       guestList = [];
       selectedAttendees = new Set(appData.members.map(m => m.name));
       renderAttendees();
@@ -701,8 +697,12 @@
 
   function recalculate() {
     const attendees = Array.from(selectedAttendees);
-    const personTotals = {}, personNotes = {};
-    attendees.forEach(p => { personTotals[p] = 0; personNotes[p] = []; });
+    const personTotals = {};
+    const personNotes = {};
+    attendees.forEach(p => {
+      personTotals[p] = 0;
+      personNotes[p] = [];
+    });
 
     const rawItems = [];
 
@@ -712,7 +712,7 @@
       const selectedChips = Array.from(box.querySelectorAll('.mini-chip.selected[data-person]'));
       const consumers = selectedChips.map(c => c.getAttribute('data-person')).filter(p => personTotals[p] !== undefined);
 
-      rawItems.push({ note, amount, consumers });
+      rawItems.push({ note: note, amount: amount, consumers: consumers });
 
       if (amount > 0 && consumers.length > 0) {
         const splitAmt = amount / consumers.length;
@@ -738,7 +738,6 @@
       };
     });
 
-    // Chỉ hiển thị khung tạm tính khi có phát sinh tiền (> 0) và chỉ hiện người có tiền > 0
     const previewBox = document.getElementById('itemizedPreviewBox');
     const activeSplits = splits.filter(s => s.amount > 0);
     if (activeSplits.length > 0) {
@@ -762,7 +761,13 @@
     }
 
     document.getElementById('finalTotalDisplay').innerText = total.toLocaleString('vi-VN') + ' đ';
-    return { splits, total, attendees, items: rawItems, sharedAmount: shared };
+    return {
+      splits: splits,
+      total: total,
+      attendees: attendees,
+      items: rawItems,
+      sharedAmount: shared
+    };
   }
 
   async function submitBill() {
@@ -771,7 +776,9 @@
     const payer = document.getElementById('payerSelect').value;
     const calc = recalculate();
 
-    if (!title || calc.total <= 0) return alert('Nhập tên quán và số tiền lớn hơn 0đ nha! 🍜');
+    if (!title || calc.total <= 0) {
+      return alert('Nhập tên quán và số tiền lớn hơn 0đ nha! 🍜');
+    }
 
     const btn = document.getElementById('btnSave');
     btn.disabled = true;
@@ -779,7 +786,9 @@
 
     try {
       const payloadData = {
-        date, title, payer,
+        date: date,
+        title: title,
+        payer: payer,
         totalAmount: calc.total,
         splits: calc.splits,
         attendees: calc.attendees,
@@ -852,7 +861,6 @@
     if (el) el.classList.toggle('d-none');
   }
 
-  // --- LOGIC TAB 2: SỔ BILL GỌN GÀNG + PHÂN QUYỀN CHỦ CHI ---
   function renderHistory() {
     const container = document.getElementById('historyListContainer');
     if (appData.bills.length === 0) {
@@ -863,8 +871,6 @@
     container.innerHTML = appData.bills.map(bill => {
       const billDebts = appData.debts.filter(d => d.billId === bill.billId);
       const isDone = bill.status === 'Hoàn tất' || (billDebts.length > 0 && billDebts.every(d => d.isPaid));
-      
-      // Chỉ người tạo / chủ chi của bill mới có quyền: Tick đã gửi, Gửi Email, Sửa, Xóa
       const isOwner = currentUser && currentUser.toLowerCase() === bill.payer.trim().toLowerCase();
 
       const summaryLines = bill.summary.split(' | ');
@@ -927,7 +933,6 @@
             </div>
           </div>
 
-          <!-- Thu gọn chi tiết món để thẻ bill ngắn gọn, bấm vào mới mở -->
           <button type="button" class="details-toggle-btn" onclick="toggleBillDetails('${bill.billId}')">
             <span>👀 Xem chi tiết món (${summaryLines.length} người)</span>
             <span>▾</span>
@@ -981,17 +986,13 @@
     }
   }
 
-  // --- LOGIC TAB 3: TỔNG KẾT CHIA 2 PHẦN (MÌNH PHẢI GỬI & MÌNH ĐƯỢC NHẬN) ---
   function renderSummary() {
     const container = document.getElementById('summaryContentArea');
     const unpaid = appData.debts.filter(d => !d.isPaid);
     const me = currentUser ? currentUser.trim().toLowerCase() : '';
 
-    // 1. Các khoản mình phải gửi cho người khác
     const myPayablesMap = {};
-    // 2. Các khoản người khác cần gửi lại cho mình
     const myReceivablesMap = {};
-    // 3. Các khoản giữa những người khác trong nhóm
     const othersMap = {};
 
     unpaid.forEach(d => {
@@ -1015,7 +1016,6 @@
     const totalToPay = myPayables.reduce((s, i) => s + i.total, 0);
     const totalToReceive = myReceivables.reduce((s, i) => s + i.total, 0);
 
-    // Render khối 1: Phần mình cần gửi bạn bè
     const payablesHtml = myPayables.length === 0
       ? `<div class="text-center text-muted small py-2">🎉 Bạn không cần gửi thêm khoản nào cho ai cả!</div>`
       : myPayables.map(item => `
@@ -1034,7 +1034,6 @@
           </div>
         `).join('');
 
-    // Render khối 2: Phần bạn bè gửi lại mình
     const receivablesHtml = myReceivables.length === 0
       ? `<div class="text-center text-muted small py-2">🍃 Hiện chưa có khoản nào bạn bè cần gửi lại bạn.</div>`
       : myReceivables.map(item => `
@@ -1047,7 +1046,6 @@
           </div>
         `).join('');
 
-    // Render khối 3 (Thu gọn): Các khoản khác trong nhóm
     const othersHtml = othersList.length > 0 ? `
       <div class="text-center mt-2">
         <button class="btn btn-sm btn-light border rounded-pill text-muted fw-bold" onclick="document.getElementById('otherDebtsBox').classList.toggle('d-none')">
@@ -1065,7 +1063,6 @@
     ` : '';
 
     container.innerHTML = `
-      <!-- KHỐI 1: PHẦN MÌNH PHẢI GỬI -->
       <div class="cute-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-bold m-0" style="color: #D6336C;">💸 Phần mình cần gửi bạn bè</h6>
@@ -1074,7 +1071,6 @@
         ${payablesHtml}
       </div>
 
-      <!-- KHỐI 2: PHẦN MÌNH ĐƯỢC NHẬN -->
       <div class="cute-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-bold m-0" style="color: #0F5132;">💰 Phần bạn bè gửi lại mình</h6>
